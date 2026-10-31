@@ -75,8 +75,9 @@ class WorkOrderController extends Controller
         // so it reflects work that is actually outstanding.
         $serviceDueCount = TruckServiceAlert::open()->overdue()->count();
         $trailerServiceCount = \App\Models\Trailer::active()->needingService()->count();
+        $inspectionDueCount = \App\Models\TruckInspection::needingInspection()->count();
 
-        return view('admin.work-orders.index', compact('workOrders', 'workers' , 'customers', 'serviceDueCount', 'trailerServiceCount'));
+        return view('admin.work-orders.index', compact('workOrders', 'workers' , 'customers', 'serviceDueCount', 'trailerServiceCount', 'inspectionDueCount'));
     }
 
     public function create(MaponService $mapon)

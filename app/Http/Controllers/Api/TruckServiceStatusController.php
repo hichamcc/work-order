@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Trailer;
+use App\Models\TruckInspection;
 use App\Models\TruckServiceAlert;
 use App\Services\MaponService;
 use Illuminate\Http\Request;
@@ -51,6 +52,23 @@ class TruckServiceStatusController extends Controller
             ])
             ->keyBy('plate_number');
 
+        // Inspections are a separate manual flag from the oil service state, so
+        // a truck can appear in both.
+        $inspections = TruckInspection::needingInspection()
+            ->orderBy('truck_number')
+            ->get()
+            ->map(fn (TruckInspection $inspection) => [
+                'truck_number' => $inspection->truck_number,
+                'state' => 'needs_inspection',
+                'colour' => 'red',
+                'country' => $inspection->country,
+                'country_name' => $inspection->country_name,
+                'inspection_date' => $inspection->inspection_date?->toDateString(),
+                'note' => $inspection->note,
+                'flagged_at' => $inspection->flagged_at?->toIso8601String(),
+            ])
+            ->keyBy('truck_number');
+
         return response()->json([
             'generated_at' => now()->toIso8601String(),
             'interval_km' => (int) config('services.mapon.oil_service_interval_km', 120000),
@@ -59,6 +77,8 @@ class TruckServiceStatusController extends Controller
             'trucks' => $trucks,
             'trailer_count' => $trailers->count(),
             'trailers' => $trailers,
+            'inspection_count' => $inspections->count(),
+            'inspections' => $inspections,
         ]);
     }
 

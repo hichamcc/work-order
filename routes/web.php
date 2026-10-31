@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PartController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\TruckServiceController;
 use App\Http\Controllers\Admin\TrailerController;
+use App\Http\Controllers\Admin\TruckInspectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\Settings\CategoryController;
 use App\Http\Controllers\Worker\WorkerDashboardController;
@@ -64,6 +65,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/trailers/{trailer}/complete', [TrailerController::class, 'complete'])
         ->name('trailers.complete');
 
+    // Same rule as trailers: admins, or the worker the linked job belongs to.
+    Route::post('/truck-inspections/{inspection}/complete', [TruckInspectionController::class, 'complete'])
+        ->name('truck-inspections.complete');
+
     // Profile routes (from Breeze)
 
 
@@ -95,6 +100,16 @@ Route::middleware(['auth'])->group(function () {
             ->name('trailers.flag');
         Route::post('/trailers/{trailer}/assign', [TrailerController::class, 'assign'])
             ->name('trailers.assign');
+
+        // Truck inspections: another manual flag, alongside oil service.
+        Route::get('/truck-inspections', [TruckInspectionController::class, 'index'])
+            ->name('truck-inspections.index');
+        Route::get('/truck-inspections/history', [TruckInspectionController::class, 'history'])
+            ->name('truck-inspections.history');
+        Route::post('/truck-inspections/flag', [TruckInspectionController::class, 'flag'])
+            ->name('truck-inspections.flag');
+        Route::post('/truck-inspections/{inspection}/assign', [TruckInspectionController::class, 'assign'])
+            ->name('truck-inspections.assign');
 
         // Work Orders
         // Registered before the resource so it is not matched as work-orders/{workOrder}.
