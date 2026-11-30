@@ -390,7 +390,7 @@
                     </div>
 
                     <!-- Comments -->
-                    @include('admin.work-orders._partials._comments', ['comments' => $workOrder->comments])
+                    @include('admin.work-orders._partials._comments', ['workOrder' => $workOrder, 'comments' => $workOrder->comments])
                 </div>
 
                 <!-- Sidebar -->

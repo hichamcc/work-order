@@ -123,6 +123,8 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/admin/work-orders/{workOrder}/toggle-invoice', [WorkOrderController::class, 'toggleInvoice'])->name('work-orders.toggle-invoice');
         Route::post('/work-orders/{workOrder}/add-part', [WorkOrderController::class, 'addPart'])
             ->name('work-orders.add-part');
+        Route::post('/work-orders/{workOrder}/comments', [\App\Http\Controllers\Admin\WorkOrderCommentController::class, 'store'])
+            ->name('work-orders.comments.store');
         Route::delete('/work-orders/{workOrder}/photos/{photo}', [\App\Http\Controllers\Worker\WorkOrderPhotoController::class, 'destroy'])
             ->name('work-orders.photos.destroy');
         
